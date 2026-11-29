@@ -670,6 +670,14 @@
       }
     });
 
+    const scrollToBooking = () => {
+      const target = document.getElementById('booking-form');
+      if (!target) return;
+      const y = target.getBoundingClientRect().top + window.pageYOffset - 110;
+      window.scrollTo(0, y);
+      try { history.replaceState(null, '', '#booking-form'); } catch (err) {}
+    };
+
     // lightbox slider
     const lightbox = document.getElementById('lightbox');
     const lightboxImg = document.getElementById('lightbox-img');
@@ -715,7 +723,18 @@
     lightboxPrev.addEventListener('click', (e) => { e.stopPropagation(); showLightbox(lightboxIndex - 1); });
     lightboxNext.addEventListener('click', (e) => { e.stopPropagation(); showLightbox(lightboxIndex + 1); });
     lightboxClose.addEventListener('click', closeLightbox);
-    lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
+    lightbox.addEventListener('click', (e) => {
+      const cta = document.querySelector('.header-cta');
+      if (cta) {
+        const r = cta.getBoundingClientRect();
+        if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
+          closeLightbox();
+          scrollToBooking();
+          return;
+        }
+      }
+      if (e.target === lightbox) closeLightbox();
+    });
     window.addEventListener('keydown', (e) => {
       if (!lightbox.classList.contains('open')) return;
       if (e.key === 'Escape') closeLightbox();
@@ -728,9 +747,7 @@
       link.addEventListener('click', (e) => {
         e.preventDefault();
         if (lightbox.classList.contains('open')) closeLightbox();
-        const target = document.getElementById('booking-form');
-        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        try { history.replaceState(null, '', '#booking-form'); } catch (err) {}
+        scrollToBooking();
       });
     });
   </script>
